@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gönguleiðir um Ísland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --basalt: #1b1d1a;
+    --fog: #f4f1e9;
+    --glacier: #4a7c7e;
+    --moss: #5c6f4a;
+    --lava: #c1502e;
+    --line: rgba(27,29,26,0.18);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html,body{
+    background: var(--fog);
+    color: var(--basalt);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+  }
+
+  body{
+    display:flex;
+    flex-direction:column;
+  }
+
+  header{
+    padding: 3.5rem 2rem 2rem;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:'Source Sans 3', sans-serif;
+    font-size:0.78rem;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color: var(--glacier);
+    font-weight:600;
+    margin-bottom:0.9rem;
+  }
+
+  h1{
+    font-family:'Archivo Expanded', sans-serif;
+    font-weight:800;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    letter-spacing:-0.01em;
+    line-height:1.05;
+  }
+
+  .subhead{
+    margin-top:0.9rem;
+    font-size:1.05rem;
+    color: rgba(27,29,26,0.65);
+    max-width:34rem;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  main{
+    flex:1;
+    width:100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 1rem 2rem 4rem;
+    position:relative;
+  }
+
+  /* Map stage: regions are arranged loosely after their real position in Iceland */
+  .map-stage{
+    position:relative;
+    width:100%;
+    aspect-ratio: 16 / 11;
+    min-height: 480px;
+  }
+
+  .contour{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    opacity:0.5;
+  }
+
+  .region{
+    position:absolute;
+    transform: translate(-50%, -50%);
+    text-decoration:none;
+    color: var(--basalt);
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:0.35rem;
+    z-index:2;
+  }
+
+  .region .dot{
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background: var(--lava);
+    box-shadow: 0 0 0 4px rgba(193,80,46,0.16);
+    transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+
+  .region .label{
+    font-family:'Archivo Expanded', sans-serif;
+    font-weight:600;
+    font-size:1.02rem;
+    letter-spacing:-0.005em;
+    padding: 0.3rem 0;
+    border-bottom: 1.5px solid transparent;
+    transition: border-color 0.2s ease, color 0.2s ease;
+    white-space:nowrap;
+  }
+
+  .region:hover .dot, .region:focus-visible .dot{
+    background: var(--moss);
+    box-shadow: 0 0 0 6px rgba(92,111,74,0.18);
+    transform: scale(1.15);
+  }
+
+  .region:hover .label, .region:focus-visible .label{
+    color: var(--moss);
+    border-color: var(--moss);
+  }
+
+  .region:focus-visible{
+    outline: none;
+  }
+
+  /* Approximate geographic placement within the stage */
+  .reykjanes        { top: 76%; left: 26%; }
+  .hofudborgarsvaedid{ top: 60%; left: 34%; }
+  .vesturland        { top: 34%; left: 26%; }
+  .vestfirdir-spacer { display:none; }
+  .nordurland        { top: 16%; left: 52%; }
+  .austurland        { top: 38%; left: 84%; }
+  .sudurland         { top: 78%; left: 60%; }
+  .midhalendi        { top: 50%; left: 55%; }
+
+  .midhalendi .label{ font-style:italic; }
+
+  footer{
+    text-align:center;
+    padding: 1.5rem 2rem 3rem;
+    font-size:0.85rem;
+    color: rgba(27,29,26,0.5);
+  }
+
+  footer a{ color: var(--glacier); }
+
+  /* fallback list for small screens / accessibility */
+  .region-list{
+    display:none;
+  }
+
+  @media (max-width: 640px){
+    .map-stage{ display:none; }
+    .region-list{
+      display:flex;
+      flex-direction:column;
+      gap: 0.75rem;
+      margin-top:1rem;
+    }
+    .region-list a{
+      text-decoration:none;
+      color: var(--basalt);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      font-family:'Archivo Expanded', sans-serif;
+      font-weight:600;
+      font-size:1.05rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .region-list a:hover, .region-list a:focus-visible{
+      border-color: var(--moss);
+      transform: translateX(2px);
+    }
+    .region-list a span.arrow{ color: var(--lava); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow"></div>
+  <h1>Gönguleiðir um Ísland</h1>
+  <p class="subhead">Veldu landshluta til að sjá gönguleiðir.</p>
+</header>
+
+<main>
+  <div class="map-stage" role="img" aria-label="Einfölduð útlína af Íslandi með tenglum á landshluta">
+    <svg class="contour" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M70 190 C 60 160, 75 140, 60 120 C 45 100, 55 80, 80 65 C 110 45, 150 35, 190 32 C 235 28, 270 38, 300 55 C 330 70, 350 90, 345 115 C 340 140, 360 150, 350 175 C 340 200, 310 205, 290 220 C 265 238, 230 235, 200 225 C 175 217, 160 230, 130 228 C 100 226, 85 215, 70 190 Z"
+        stroke="#1b1d1a" stroke-width="1.2" stroke-opacity="0.35" fill="none"/>
+      <path d="M90 175 C 85 155, 95 140, 85 122 C 76 105, 84 90, 102 78 C 124 63, 155 56, 188 54 C 222 51, 248 60, 270 73 C 292 85, 308 100, 304 118 C 300 135, 314 144, 306 162 C 298 180, 276 184, 260 196 C 242 210, 216 207, 194 199 C 176 192, 165 202, 142 200 C 119 198, 100 191, 90 175 Z"
+        stroke="#1b1d1a" stroke-width="1" stroke-opacity="0.22" fill="none"/>
+      <path d="M115 158 C 112 144, 118 134, 112 120 C 106 107, 113 96, 127 87 C 144 76, 165 71, 187 70 C 211 68, 229 75, 244 84 C 259 93, 269 104, 266 117 C 263 130, 273 136, 267 150 C 261 163, 245 166, 233 175 C 219 185, 200 183, 184 177 C 170 172, 162 180, 145 178 C 129 177, 117 171, 115 158 Z"
+        stroke="#1b1d1a" stroke-width="0.8" stroke-opacity="0.16" fill="none"/>
+    </svg>
+
+    <a class="region reykjanes" href="reykjanes.html">
+      <span class="dot"></span><span class="label">Reykjanes</span>
+    </a>
+    <a class="region hofudborgarsvaedid" href="hofudborgarsvaedid.html">
+      <span class="dot"></span><span class="label">Höfuðborgarsvæðið</span>
+    </a>
+    <a class="region vesturland" href="vesturland.html">
+      <span class="dot"></span><span class="label">Vesturland</span>
+    </a>
+    <a class="region nordurland" href="nordurland.html">
+      <span class="dot"></span><span class="label">Norðurland</span>
+    </a>
+    <a class="region austurland" href="austurland.html">
+      <span class="dot"></span><span class="label">Austurland</span>
+    </a>
+    <a class="region sudurland" href="sudurland.html">
+      <span class="dot"></span><span class="label">Suðurland</span>
+    </a>
+    <a class="region midhalendi" href="midhalendi.html">
+      <span class="dot"></span><span class="label">Miðhálendi</span>
+    </a>
+  </div>
+
+  <nav class="region-list" aria-label="Landshlutar">
+    <a href="hofudborgarsvaedid.html">Höfuðborgarsvæðið <span class="arrow">→</span></a>
+    <a href="reykjanes.html">Reykjanes <span class="arrow">→</span></a>
+    <a href="vesturland.html">Vesturland <span class="arrow">→</span></a>
+    <a href="sudurland.html">Suðurland <span class="arrow">→</span></a>
+    <a href="midhalendi.html">Miðhálendi <span class="arrow">→</span></a>
+    <a href="nordurland.html">Norðurland <span class="arrow">→</span></a>
+    <a href="austurland.html">Austurland <span class="arrow">→</span></a>
+  </nav>
+</main>
+
+<footer>
+  Samansafn af gönguslóðum á Íslandi, enn í vinnslu.
+</footer>
+
+</body>
+</html>
